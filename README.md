@@ -22,4 +22,7 @@ Developed a web application inspired by Google services using Python and Django 
 
 ![Google_mps](https://github.com/user-attachments/assets/79679074-db2c-437c-a862-bd12f03edf10)
 
+<img width="1338" height="743" alt="image" src="https://github.com/user-attachments/assets/1970b04d-c4b7-4302-a8f0-570670d312f5" />
+
+
        
