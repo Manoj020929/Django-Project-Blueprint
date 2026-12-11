@@ -1,8 +1,13 @@
-
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Google Photos Home</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Photos - Liquid Glass (Laptop)</title>
+    <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="" alt="">
+</div>
 
     <style>
         * {
@@ -11,183 +16,391 @@
             box-sizing: border-box;
         }
 
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f8fafd;
+        :root {
+            --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08));
+            --glass-border: rgba(255, 255, 255, 0.55);
+            --glass-blur: blur(22px) saturate(180%);
+            --glass-shadow:
+                0 10px 30px rgba(20, 40, 90, 0.22),
+                inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+                inset 0 -1.5px 2px rgba(255, 255, 255, 0.25),
+                inset 0 0 18px rgba(255, 255, 255, 0.12);
         }
 
-        /* Header */
+        body {
+            font-family: "Segoe UI", "Google Sans", Arial, sans-serif;
+            min-height: 100vh;
+            color: #fff;
+            background:
+                linear-gradient(rgba(20, 40, 90, 0.15), rgba(20, 40, 90, 0.25)),
+        url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=2000") center / cover fixed,
+                linear-gradient(135deg, #5b9bff, #f7a95c 60%, #3fa7c9);
+        }
+
+        /* ---------- Liquid glass ---------- */
+
+        .glass {
+            position: relative;
+            background: var(--glass-bg);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .glass::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background: linear-gradient(160deg,
+                    rgba(255, 255, 255, 0.45) 0%,
+                    rgba(255, 255, 255, 0) 38%,
+                    rgba(255, 255, 255, 0) 70%,
+                    rgba(255, 255, 255, 0.18) 100%);
+            pointer-events: none;
+        }
+
+        /* ---------- Header ---------- */
+
         .header {
-            height: 80px;
+            position: sticky;
+            top: 16px;
+            z-index: 100;
+            margin: 16px 20px 0;
+            height: 84px;
+            border-radius: 42px;
             display: flex;
             align-items: center;
-            padding: 0 30px;
-            gap: 30px;
+            gap: 28px;
+            padding: 0 22px;
         }
 
         .logo {
             display: flex;
             align-items: center;
-            gap: 10px;
-            width: 220px;
+            gap: 12px;
+            width: 230px;
+            flex-shrink: 0;
         }
 
         .logo img {
-            width: 35px;
+            width: 44px;
+            height: 44px;
         }
 
         .logo h2 {
-            color: #444;
-            font-size: 22px;
-            font-weight: normal;
+            font-size: 26px;
+            font-weight: 500;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+            position: relative;
         }
 
         .search {
             flex: 1;
+            max-width: 760px;
+            height: 56px;
+            border-radius: 40px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 0 22px;
+        }
+
+        .search svg {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            position: relative;
         }
 
         .search input {
+            position: relative;
             width: 100%;
-            padding: 16px;
+            background: transparent;
             border: none;
-            border-radius: 30px;
-            background-color: #e9eef6;
-            font-size: 16px;
             outline: none;
+            color: #fff;
+            font-size: 18px;
         }
 
-        .profile {
-            width: 40px;
-            height: 40px;
-            background-color: #4285f4;
-            color: white;
+        .search input::placeholder {
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .search:focus-within {
+            border-color: rgba(255, 255, 255, 0.95);
+            box-shadow: var(--glass-shadow), 0 0 0 4px rgba(255, 255, 255, 0.18);
+        }
+
+        .header-actions {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .round-btn {
+            width: 52px;
+            height: 52px;
             border-radius: 50%;
             display: flex;
             justify-content: center;
             align-items: center;
-            font-size: 18px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
         }
 
-        /* Main Layout */
+        .round-btn svg {
+            width: 26px;
+            height: 26px;
+            position: relative;
+        }
+
+        .round-btn:hover {
+            transform: scale(1.08);
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .profile {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            padding: 3px;
+            background: conic-gradient(#4285f4, #34a853, #fbbc05, #ea4335, #4285f4);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .profile div {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            background: linear-gradient(135deg, #1b2a49, #4a6fa5);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* ---------- Layout ---------- */
+
         .container {
             display: flex;
+            gap: 20px;
+            padding: 20px;
+            align-items: flex-start;
         }
 
-        /* Sidebar */
+        /* ---------- Sidebar ---------- */
+
         .sidebar {
-            width: 240px;
-            padding: 20px;
+            width: 260px;
+            flex-shrink: 0;
+            border-radius: 36px;
+            padding: 22px 14px;
+            position: sticky;
+            top: 120px;
         }
 
         .sidebar a {
-            display: block;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding: 16px 22px;
+            margin-bottom: 8px;
+            border-radius: 30px;
             text-decoration: none;
-            color: #333;
-            padding: 15px;
-            border-radius: 25px;
-            margin-bottom: 10px;
-            font-size: 15px;
+            color: #fff;
+            font-size: 18px;
+            transition: 0.3s;
+        }
+
+        .sidebar svg {
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
         }
 
         .sidebar a:hover {
-            background-color: #e5edfa;
+            background: rgba(255, 255, 255, 0.22);
+            transform: translateX(4px);
         }
 
-        .sidebar .active {
-            background-color: #d3e3fd;
-            color: #174ea6;
+        .sidebar a.active {
+            background: linear-gradient(135deg, rgba(90, 150, 255, 0.75), rgba(150, 190, 255, 0.35));
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.8), 0 6px 22px rgba(60, 120, 255, 0.45);
         }
 
-        /* Main Content */
+        /* ---------- Main ---------- */
+
         .main {
             flex: 1;
-            padding: 25px;
+            min-width: 0;
+            border-radius: 40px;
+            padding: 30px 32px 36px;
         }
 
-        .main h1 {
-            font-size: 28px;
-            font-weight: normal;
-            margin-bottom: 25px;
+        .main>* {
+            position: relative;
         }
 
-        /* Albums */
-        .albums {
+        .chips {
             display: flex;
-            gap: 20px;
-            margin-bottom: 35px;
+            gap: 12px;
+            margin-bottom: 10px;
             flex-wrap: wrap;
         }
 
-        .album {
-            width: 150px;
+        .chip {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 0 24px;
+            height: 50px;
+            border-radius: 30px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #fff;
         }
 
-        .album img {
-            width: 150px;
-            height: 110px;
-            object-fit: cover;
-            border-radius: 12px;
+        .chip svg {
+            width: 22px;
+            height: 22px;
+            position: relative;
         }
 
-        .album p {
-            margin-top: 8px;
-            font-size: 14px;
+        .chip span {
+            position: relative;
         }
 
-        /* Photos */
-        .photo-heading {
-            font-size: 23px;
-            font-weight: normal;
-            margin-bottom: 20px;
+        .chip:hover {
+            transform: translateY(-2px);
+        }
+
+        .chip.active {
+            background: linear-gradient(135deg, rgba(90, 150, 255, 0.75), rgba(150, 190, 255, 0.35));
+            border-color: rgba(255, 255, 255, 0.8);
+            box-shadow: var(--glass-shadow), 0 6px 22px rgba(60, 120, 255, 0.45);
+        }
+
+        .section-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 24px 2px 16px;
+        }
+
+        .section-head h3 {
+            font-size: 30px;
+            font-weight: 500;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .see-all {
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .see-all span {
+            position: relative;
+        }
+
+        .see-all:hover {
+            background: rgba(255, 255, 255, 0.3);
         }
 
         .gallery {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 16px;
         }
 
         .gallery img {
             width: 100%;
-            height: 190px;
+            height: 230px;
             object-fit: cover;
-            border-radius: 10px;
-            transition: 0.3s;
+            border-radius: 26px;
+            border: 1.5px solid rgba(255, 255, 255, 0.65);
+            box-shadow: 0 8px 20px rgba(20, 40, 90, 0.25), inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+            transition: 0.35s;
+            cursor: pointer;
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .gallery img:hover {
-            transform: scale(1.03);
+            transform: scale(1.04);
+            box-shadow: 0 16px 30px rgba(20, 40, 90, 0.4);
         }
 
-        /* Responsive Design */
-        @media (max-width: 900px) {
-            .sidebar {
-                width: 180px;
+        .hidden {
+            display: none !important;
+        }
+
+        /* Floating Google Photos bubble */
+
+        .fab {
+            position: fixed;
+            right: 36px;
+            bottom: 36px;
+            width: 84px;
+            height: 84px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 150;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .fab img {
+            width: 48px;
+            position: relative;
+        }
+
+        .fab:hover {
+            transform: scale(1.1) rotate(8deg);
+        }
+
+        /* ---------- Smaller laptop screens ---------- */
+
+        @media (max-width: 1250px) {
+            .gallery {
+                grid-template-columns: repeat(4, 1fr);
             }
 
+            .sidebar {
+                width: 220px;
+            }
+        }
+
+        @media (max-width: 1000px) {
             .gallery {
                 grid-template-columns: repeat(3, 1fr);
             }
-        }
 
-        @media (max-width: 600px) {
             .sidebar {
-                width: 65px;
-                padding: 10px 5px;
+                width: 80px;
             }
 
             .sidebar a {
-                font-size: 0;
-                text-align: center;
+                justify-content: center;
+                padding: 16px 0;
             }
 
-            .gallery {
-                grid-template-columns: repeat(2, 1fr);
-            }
-
-            .header {
-                padding: 10px;
-                gap: 10px;
+            .sidebar a span {
+                display: none;
             }
 
             .logo {
@@ -197,96 +410,274 @@
             .logo h2 {
                 display: none;
             }
-
-            .main {
-                padding: 12px;
-            }
         }
+
+        /* Sharper photos */
+.gallery img {
+    image-rendering: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+}
+
+/* Full-size HD viewer */
+.lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: none;
+    justify-content: center;
+    align-items: center;
+    background: rgba(10, 20, 50, 0.55);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    cursor: zoom-out;
+}
+
+.lightbox.open {
+    display: flex;
+}
+
+.lightbox img {
+    max-width: 92vw;
+    max-height: 90vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    border-radius: 24px;
+    border: 2px solid rgba(255, 255, 255, 0.7);
+    box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
+}
     </style>
 </head>
 
 <body>
 
     <!-- Header -->
-    <div class="header">
+    <div class="header glass">
 
         <div class="logo">
-            <img src="https://www.gstatic.com/images/branding/product/1x/photos_48dp.png">
-            <h2>Photos</h2>
+            <img src="https://www.gstatic.com/images/branding/product/1x/photos_48dp.png" alt="Google Photos">
+            <h2>Google Photos</h2>
         </div>
 
-        <div class="search">
-            <input type="text" placeholder="Search your photos">
+        <div class="search glass">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="M20 20l-4-4" />
+            </svg>
+            <input type="text" id="searchInput" placeholder="Search your photos">
         </div>
 
-        <div class="profile">M</div>
+        <div class="header-actions">
+            <div class="round-btn glass" title="Cast">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M3 8V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5" />
+                    <path d="M3 12a9 9 0 0 1 9 9" />
+                    <path d="M3 16a5 5 0 0 1 5 5" />
+                    <circle cx="3.5" cy="20.5" r="0.8" fill="currentColor" />
+                </svg>
+            </div>
 
+            <div class="round-btn glass" title="Add">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                    <path d="M12 5v14M5 12h14" />
+                </svg>
+            </div>
+
+            <div class="round-btn glass" title="Filters">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 8h5M15 8h5M4 16h9M19 16h1" />
+                    <circle cx="12" cy="8" r="2.5" />
+                    <circle cx="16" cy="16" r="2.5" />
+                </svg>
+            </div>
+
+            <div class="profile">
+                <div>M</div>
+            </div>
+        </div>
     </div>
 
+    <!-- Main layout -->
     <div class="container">
 
         <!-- Sidebar -->
-        <div class="sidebar">
-            <a href="#" class="active">🏠 Photos</a>
-            <a href="#">⭐ Favorites</a>
-            <a href="#">📁 Albums</a>
-            <a href="#">📦 Archive</a>
-            <a href="#">🗑️ Trash</a>
-            <a href="#">⚙️ Settings</a>
-        </div>
+        <nav class="sidebar glass">
+            <a href="#" class="active">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z" />
+                </svg>
+                <span>Photos</span>
+            </a>
+            <a href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <rect x="6" y="7" width="14" height="13" rx="2.5" />
+                    <path d="M4 17V6a2 2 0 0 1 2-2h11" />
+                </svg>
+                <span>Collections</span>
+            </a>
+            <a href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+                </svg>
+                <span>Favorites</span>
+            </a>
+            <a href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="9" cy="8" r="3.5" />
+                    <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" />
+                    <circle cx="17" cy="9" r="2.5" />
+                    <path d="M17 14c2.6 0 4.5 1.8 4.5 4.5" />
+                </svg>
+                <span>Sharing</span>
+            </a>
+            <a href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="16" rx="2" />
+                    <path d="M12 8v7M9 12l3 3 3-3" />
+                </svg>
+                <span>Archive</span>
+            </a>
+            <a href="#">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />
+                </svg>
+                <span>Trash</span>
+            </a>
+        </nav>
 
-        <!-- Main Content -->
-        <div class="main">
+        <!-- Content -->
+        <main class="main glass">
 
-            <h1>Welcome to Google Photos</h1>
-
-            <h2 class="photo-heading">Your albums</h2>
-
-            <!-- Albums -->
-            <div class="albums">
-
-                <div class="album">
-                    <img src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=400">
-                    <p>Nature</p>
+            <div class="chips">
+                <div class="chip glass active">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="3" />
+                        <path d="M3 17l5-5 4 4 3-3 6 6" />
+                    </svg>
+                    <span>Photos</span>
                 </div>
-
-                <div class="album">
-                    <img src="https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=400">
-                    <p>Travel</p>
+                <div class="chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <rect x="4" y="6" width="16" height="14" rx="2" />
+                        <path d="M7 3h10" />
+                    </svg>
+                    <span>Albums</span>
                 </div>
-
-                <div class="album">
-                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=400">
-                    <p>Mountains</p>
+                <div class="chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path d="M12 8v7M9 12l3 3 3-3" />
+                    </svg>
+                    <span>Archive</span>
                 </div>
-
-                <div class="album">
-                    <img src="https://images.unsplash.com/photo-1517849845537-4d257902454a?w=400">
-                    <p>Memories</p>
+                <div class="chip glass">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                        <path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" />
+                    </svg>
+                    <span>Utilities</span>
                 </div>
-
             </div>
 
-            <!-- Photo Gallery -->
-            <h2 class="photo-heading">Photos</h2>
+            
+            <!-- Today -->
+<!-- Today -->
+<div data-section>
+    <div class="section-head">
+        <h3>Today</h3>
+        <a class="see-all glass" href="#"><span>See all ›</span></a>
+    </div>
+    <div class="gallery">
+        <img src="/images/photo6.jpg" alt="Photo 1" decoding="async">
+        <img src="/images/photo7.jpg" alt="Photo 2" decoding="async">
+        <img src="/images/photo8.jpg" alt="Photo 3" decoding="async">
+        <img src="/images/photo9.jpg" alt="Photo 4" decoding="async">
+        <img src="/images/photo10.jpg" alt="Photo 5" decoding="async">
+    </div>
+</div>
 
-            <div class="gallery">
+<!-- Yesterday -->
+<div data-section>
+    <div class="section-head">
+        <h3>Yesterday</h3>
+        <a class="see-all glass" href="#"><span>See all ›</span></a>
+    </div>
+    <div class="gallery">
+        <img src="/images/photo5.jpg" alt="Photo 6" decoding="async">
+        <img src="/images/photo4.jpg" alt="Photo 7" decoding="async">
+        <img src="/images/photo3.jpg" alt="Photo 8" decoding="async">
+        <img src="/images/photo2.jpg" alt="Photo 9" decoding="async">
+        <img src="/images/photo1.jpeg" alt="Photo 10" decoding="async">
+    </div>
+</div>
 
-                <img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=500">
-                <img src="https://images.unsplash.com/photo-1500534623283-312aade485b7?w=500">
-                <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=500">
-                <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=500">
-
-                <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500">
-                <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=500">
-                <img src="https://images.unsplash.com/photo-1518837695005-2083093ee35b?w=500">
-                <img src="https://images.unsplash.com/photo-1493246507139-91e8fad9978e?w=500">
-
-            </div>
-
-        </div>
-
+    <!-- Floating Google Photos button -->
+    <div class="fab glass">
+        <img src="https://www.gstatic.com/images/branding/product/1x/photos_48dp.png" alt="Google Photos">
     </div>
 
+    <script>
+        // Search: hides photos that don't match, and empty sections
+        const searchInput = document.getElementById("searchInput");
+
+        searchInput.addEventListener("input", function () {
+            const value = this.value.toLowerCase().trim();
+
+            document.querySelectorAll("[data-section]").forEach(function (section) {
+                let visible = 0;
+
+                section.querySelectorAll(".gallery img").forEach(function (photo) {
+                    const match = photo.alt.toLowerCase().includes(value);
+                    photo.classList.toggle("hidden", !match);
+                    if (match) visible++;
+                });
+
+                section.classList.toggle("hidden", visible === 0);
+            });
+        });
+
+        // Active chip
+        document.querySelectorAll(".chip").forEach(function (chip) {
+            chip.addEventListener("click", function () {
+                document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+            });
+        });
+
+        // Active sidebar item
+        document.querySelectorAll(".sidebar a").forEach(function (link) {
+            link.addEventListener("click", function (e) {
+                e.preventDefault();
+                document.querySelectorAll(".sidebar a").forEach(l => l.classList.remove("active"));
+                link.classList.add("active");
+            });
+        });
+        // Click a photo to see it full size in HD
+const lightbox = document.getElementById("lightbox");
+const lightboxImg = document.getElementById("lightboxImg");
+
+document.querySelectorAll(".gallery img").forEach(function (photo) {
+    photo.addEventListener("click", function () {
+        lightboxImg.src = photo.src;
+        lightboxImg.alt = photo.alt;
+        lightbox.classList.add("open");
+    });
+});
+
+lightbox.addEventListener("click", function () {
+    lightbox.classList.remove("open");
+});
+
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") lightbox.classList.remove("open");
+});
+    </script>
+
 </body>
+
 </html>
